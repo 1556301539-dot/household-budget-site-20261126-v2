@@ -1,6 +1,8 @@
 # Alvarez ledger — a household budget site
 
-[![make.fun](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457)
+[![make.fun · best-household-budget-site-20261126-1457](https://make.fun/badge/best-household-budget-site-20261126-1457.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![rank](https://make.fun/badge/best-household-budget-site-20261126-1457/1556301539-dot/household-budget-site-20261126-v2/rank.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
+[![reward](https://make.fun/badge/best-household-budget-site-20261126-1457/1556301539-dot/household-budget-site-20261126-v2/reward.svg)](https://make.fun/bounty/best-household-budget-site-20261126-1457?utm_source=github&utm_medium=readme&utm_campaign=best-household-budget-site-20261126-1457)
 
 The Alvarez family budget: Maya (34, nurse), Daniel (36, teacher) and Sofia (7) in Austin, Texas. A monthly statement, a monthly budget, a spending log, savings goals, and bills with due dates — five pages on hash routes, with a month switcher (Sep / Oct / Nov 2026) that every page follows.
 
