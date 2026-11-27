@@ -9,7 +9,7 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -17,9 +17,9 @@ import { buildDossier } from "./vendor/makefun-frontend.ts";
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Start from an empty output directory so a stale file from an earlier
-// run can never leak into this one.
-rmSync(outDir, { recursive: true, force: true });
+// Ensure the output directory exists. Nothing is deleted here: on the
+// grader the output directory is a mounted volume and removing it can
+// fail (EBUSY), so files are simply overwritten in place.
 mkdirSync(outDir, { recursive: true });
 
 // The site itself, then its screenshots.
