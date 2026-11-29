@@ -1,26 +1,29 @@
 // Hand-written SVG charts for the Alvarez budget site. No library, no
 // network: every chart is built from the numbers in data.js.
+// v3: ledger green replaces the old dashboard blue; the pay line is ink.
 
 import { TREND, INCOME_MONTHLY } from "./data.js";
 
-const INK = "#0f172a";
-const BLUE = "#1e3a8a";
+const INK = "#191713";
+const GREEN = "#14532d";
+const GREEN_MID = "#2d6a4f";
+const GREEN_PALE = "#dcead9";
 const RED = "#b42318";
-const GOLD = "#a16207";
-const FAINT = "#94a3b8";
-const RULE = "#cbd5e1";
-const BLUE_SOFT = "#dbe4f5";
+const FAINT = "#8d877b";
+const RULE = "#d8ddd2";
+const INK_SOFT = "#4c4740";
 
 function money(n) {
   return "$" + Math.round(n).toLocaleString("en-US");
 }
 
-// Six-month spending bars with a dashed gold pay line at $7,850.
+// Six-month spending bars with a dashed ink pay line at $7,850.
 // Bar-value labels sit inside the bars in white, so the pay line never
-// strikes through them.
+// strikes through them. Shorter than v2 so the whole chart, month
+// labels included, fits the cover frame.
 export function trendChart() {
   const W = 920;
-  const H = 300;
+  const H = 232;
   const padL = 8;
   const padR = 8;
   const padT = 18;
@@ -37,13 +40,14 @@ export function trendChart() {
     const x = padL + gap + i * (bw + gap);
     const top = y(m.spent);
     const isNov = m.month === "Nov";
-    bars += `<rect x="${x}" y="${top}" width="${bw}" height="${plotH - (top - padT)}" fill="${isNov ? BLUE : BLUE_SOFT}" stroke="${isNov ? BLUE : "none"}" />`;
+    bars += `<rect x="${x}" y="${top}" width="${bw}" height="${plotH - (top - padT)}" fill="${isNov ? GREEN : GREEN_PALE}" stroke="${isNov ? GREEN : "none"}" />`;
     bars += `<text x="${x + bw / 2}" y="${top + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${isNov ? "#ffffff" : INK}">${money(m.spent)}</text>`;
     bars += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle" font-size="13" fill="${INK}">${m.month}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Six-month spending trend, bars against the monthly pay line of $7,850">
-  <line x1="${padL}" y1="${payY}" x2="${W - padR}" y2="${payY}" stroke="${GOLD}" stroke-width="2" stroke-dasharray="7 5" />
-  <text x="${W - padR}" y="${payY - 7}" text-anchor="end" font-size="12" font-weight="700" fill="${GOLD}">Pay $7,850</text>
+  <line x1="${padL}" y1="${H - padB + 8}" x2="${W - padR}" y2="${H - padB + 8}" stroke="${INK}" stroke-width="1" />
+  <line x1="${padL}" y1="${payY}" x2="${W - padR}" y2="${payY}" stroke="${INK}" stroke-width="2" stroke-dasharray="7 5" />
+  <text x="${W - padR}" y="${payY - 7}" text-anchor="end" font-size="12" font-weight="700" fill="${INK}">Pay $7,850</text>
   ${bars}
 </svg>`;
 }
@@ -57,7 +61,7 @@ export function spendingRing(byCategory) {
   const cy = 170;
   const r = 118;
   const order = ["housing", "transport", "food", "utilities", "health", "entertainment", "clothing", "education", "household"];
-  const colors = ["#1e3a8a", "#3b5bbf", "#7d9bd6", "#0f172a", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"];
+  const colors = ["#14532d", "#2d6a4f", "#40916c", "#74a892", "#a3c4ab", "#191713", "#4c4740", "#8d877b", "#c9c4b8"];
   const total = order.reduce((s, k) => s + byCategory[k], 0);
   let start = -Math.PI / 2;
   let arcs = "";
@@ -76,13 +80,13 @@ export function spendingRing(byCategory) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where November's money went, by category">
   ${arcs}
   <circle cx="${cx}" cy="${cy}" r="${r - 34}" fill="#ffffff" />
-  <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="13" fill="#475569">Spent, savings aside</text>
+  <text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="13" fill="${INK_SOFT}">Spent, savings aside</text>
   <text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="26" font-weight="800" fill="${INK}">${money(total)}</text>
 </svg>`;
 }
 
-// Horizontal plan bars: plan in pale blue, actual overlaid in navy;
-// overspend runs past the plan bar and is marked in ledger red.
+// Horizontal plan bars: plan in pale green, actual overlaid in ledger
+// green; overspend runs past the plan bar and is marked in ledger red.
 export function planBars(plan, actual) {
   const W = 920;
   const rowH = 34;
@@ -99,8 +103,8 @@ export function planBars(plan, actual) {
     const actW = (actual[k] / max) * plotW;
     const over = actual[k] > plan[k];
     rows += `<text x="0" y="${y + 15}" font-size="13" fill="${INK}">${k[0].toUpperCase() + k.slice(1)}</text>`;
-    rows += `<rect x="${labelW}" y="${y + 4}" width="${planW}" height="14" fill="${BLUE_SOFT}" />`;
-    rows += `<rect x="${labelW}" y="${y + 4}" width="${actW}" height="14" fill="${over ? RED : BLUE}" />`;
+    rows += `<rect x="${labelW}" y="${y + 4}" width="${planW}" height="14" fill="${GREEN_PALE}" />`;
+    rows += `<rect x="${labelW}" y="${y + 4}" width="${actW}" height="14" fill="${over ? RED : GREEN}" />`;
     rows += `<text x="${W - valueW + 8}" y="${y + 15}" font-size="13" font-weight="700" fill="${over ? RED : INK}">$${actual[k].toLocaleString("en-US")} / $${plan[k].toLocaleString("en-US")}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan against actual by category">

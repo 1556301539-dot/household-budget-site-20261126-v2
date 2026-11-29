@@ -1,10 +1,13 @@
-// Alvarez ledger — the hand-in program (Node 22, standard library only).
-//
-// It gathers the site and its screenshots into the output directory and
-// writes dossier.json, the summary the judge reads, with the vendored
-// make.fun library. The grader runs this program twice and the two runs
-// must write identical bytes, so nothing here depends on the clock, on
-// randomness, or on the order the filesystem happens to list files in.
+// Alvarez ledger v3 — the hand-in program (Node 22, standard library only).
+// v3 is the unrated final-heat entry: the Passbook design pushed to the
+// extreme (ink black + ledger green, serif display, rubber-stamp months),
+// a goals-and-bills sidebar on the statement page, and a computed next
+// step. The program itself is unchanged from v2: it gathers the site
+// and its screenshots into the output directory and writes dossier.json,
+// the summary the judge reads, with the vendored make.fun library. The
+// grader runs this program twice and the two runs must write identical
+// bytes, so nothing here depends on the clock, on randomness, or on the
+// order the filesystem happens to list files in.
 //
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts

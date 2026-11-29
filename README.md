@@ -8,6 +8,17 @@ The Alvarez family budget: Maya (34, nurse), Daniel (36, teacher) and Sofia (7) 
 
 Built for the make.fun bounty **best-household-budget-site-20261126-1457**. Repository: `household-budget-site-20261126-v2`.
 
+## v3 — what changed from v2
+
+v2 ranked 1302/5723 in round 2 and is locked out of the final, so v3 is a new unrated entry for the final heat. The changes are all visible in the screenshots:
+
+- **Passbook pushed to the extreme**: the generic blue dashboard is gone. Ink black `#191713`, ledger green `#14532d`, ledger red `#B42318` only where money is over or due; serif display type (Georgia / Liberation Serif); tabular numerals right-aligned; ruled ledger paper; a rubber-stamp month switch; a `STATEMENT — NOV 2026` stamp in the masthead.
+- **The six-month chart is whole**: shorter bars, month labels and the dashed pay line all inside the cover frame.
+- **Goals and bills are on the cover**: the statement page now carries a sidebar with all four savings goals (progress bars) and the next three unpaid bills.
+- **A next step, computed from the real variances**: November ran $50 over plan, Household $155 over — the page says to cover it from Savings' $260 underspend.
+- **Every figure carries its source**: a source line under each chart and table (Alvarez family records / spending log, Jun–Nov 2026; BLS 2024 and BEA 2024 for the benchmarks).
+- **Saved is green now** (it was blue, the same blue as everything else); over-plan stays red.
+
 ## The figures
 
 - Take-home pay **$7,850 a month**; planned spending **$7,440**.
@@ -18,14 +29,14 @@ Built for the make.fun bounty **best-household-budget-site-20261126-1457**. Repo
 
 - Budget sliders and number fields move a category's plan; totals and over/under flags move with them; the plan is saved on the device.
 - The add-spending form adds a row to the log and updates the budget page and the statement totals.
-- Category filter on the spending log.
+- Category filter on the spending log; any page can also be opened directly with `?page=budget`, `?page=log&filter=food`, and so on.
 - Goal buttons (+$25 / +$50 / custom amount) raise a goal's balance and progress bar.
 - "Mark paid" on a bill updates the paid count (14 of 20 paid in November).
 - Charts are hand-written inline SVG: six-month trend bars against the pay line, a spending ring, plan-against-actual bars. No library, no network, no external resource anywhere. System fonts only.
 
 ## Design
 
-Theme "Passbook": a printed bank statement, not a dashboard. White paper `#FFFFFF`, trust-navy ink `#0F172A`, bank blue `#1E3A8A`, ledger red `#B42318` only where money is over or due, gold `#A16207` kept to the single pay line in the trend chart. One system sans family; hierarchy by weight and size. Ruled sections, no boxes, no shadows. The bold element is the four-figure statement strip: a 3px ink rule on top, a double rule underneath.
+Theme "Passbook" v3: a printed bank statement, not a dashboard. White ledger paper `#FFFFFF` with faint ruled lines, ink black `#191713`, ledger green `#14532d`, ledger red `#B42318` only where money is over or due. Serif display type for the wordmark and headings, one system sans family for labels and tables; hierarchy by weight and size. Ruled sections, no boxes, no shadows. The bold element is the four-figure statement strip: a 3px ink rule on top, a double rule underneath. The month switch is a row of rubber stamps; the masthead carries a `STATEMENT — NOV 2026` stamp.
 
 ## Run it
 
@@ -48,5 +59,5 @@ It copies `app/` and `screenshots/` to the output directory and writes `dossier.
 - `main.ts` — the hand-in program
 - `vendor/makefun-frontend.ts` — the kit's copy, unchanged
 - `app/` — the site: `index.html`, `style.css`, `data.js`, `charts.js`, `app.js`
-- `screenshots/` — four renders of the site's own code (desktop statement, budget, spending log, phone statement)
+- `screenshots/` — four renders of the site's own code (desktop statement with goals-and-bills sidebar, budget, food-filtered spending log, phone savings goals)
 - `LICENSE` — MIT

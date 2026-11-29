@@ -1,6 +1,9 @@
 // Alvarez budget site — rendering, routing and every control.
 // All state the household edits lives in localStorage; the figures in
 // data.js are the recorded months and never change.
+// v3: the statement page carries a goals-and-bills sidebar and a
+// computed next step; routes also accept ?page= and ?filter= deep
+// links so any page can be opened directly.
 
 import {
   FAMILY, INCOME_MONTHLY, MONTHS, PLAN, CATEGORIES,
@@ -70,6 +73,8 @@ function renderShell() {
     (m) =>
       `<button type="button" data-month="${m.key}" aria-pressed="${m.key === monthKey}">${m.short} 2026</button>`,
   ).join("");
+  const stamp = $("#masthead-stamp");
+  if (stamp) stamp.innerHTML = `Statement<br>${monthLabel()}`;
   document.querySelectorAll("#month-switch button").forEach((b) => {
     b.addEventListener("click", () => {
       monthKey = b.dataset.month;
@@ -87,6 +92,55 @@ function setNav(route) {
 }
 
 // ---------- Statement ----------
+
+// The one actionable line: computed from this month's real variances,
+// never hard-coded. Biggest overspend is covered from the biggest
+// underspend; if the month came in under plan, the leftover goes to
+// the emergency fund.
+function nextStep(f) {
+  const over = f.spent - f.planned;
+  const diffs = CATEGORIES.map((c) => ({
+    label: c.label,
+    diff: Math.round((f.byCategory[c.key] - plan[c.key]) * 100) / 100,
+  }));
+  const worst = diffs.reduce((a, b) => (b.diff > a.diff ? b : a));
+  const best = diffs.reduce((a, b) => (b.diff < a.diff ? b : a));
+  if (over > 0 && worst.diff > 0 && best.diff < 0) {
+    return `<strong>Next step:</strong> ${monthLabel()} ran ${money(over)} over plan — ${worst.label} is ${money2(worst.diff)} over. Move ${money(Math.min(worst.diff, -best.diff))} of ${best.label}'s ${money2(-best.diff)} underspend to cover it.`;
+  }
+  if (over > 0) {
+    return `<strong>Next step:</strong> ${monthLabel()} ran ${money(over)} over plan — ${worst.label} is ${money2(worst.diff)} over. Trim it back next month.`;
+  }
+  return `<strong>Next step:</strong> ${monthLabel()} came in ${money(-over)} under plan. Move the leftover into the emergency fund.`;
+}
+
+function sidebarGoalsBills() {
+  const goalMinis = GOALS.map((g, i) => {
+    const saved = g.saved + (goalExtra[i] || 0);
+    const pctDone = Math.min(100, Math.round((saved / g.target) * 100));
+    return `<div class="mini-goal"><div class="mini-head"><strong>${g.name}</strong><span class="num">${money(saved)} of ${money(g.target)}</span></div><div class="mini-bar"><div style="width:${pctDone}%"></div></div></div>`;
+  }).join("");
+  const unpaid = BILLS.map((b, i) => ({ ...b, paid: b.paid || paidExtra[i] }))
+    .filter((b) => !b.paid)
+    .slice(0, 3);
+  const billMinis = unpaid
+    .map((b) => `<div class="mini-bill"><span>${b.name}</span><span class="due soon num">${b.due} · ${money2(b.amount)}</span></div>`)
+    .join("");
+  const dueTotal = BILLS.map((b, i) => ({ ...b, paid: b.paid || paidExtra[i] }))
+    .filter((b) => !b.paid)
+    .reduce((s, b) => s + b.amount, 0);
+  return `
+    <div class="side-col">
+      <h3>Savings goals</h3>
+      <p class="side-note">${money(GOALS.reduce((s, g, i) => s + g.saved + (goalExtra[i] || 0), 0))} saved across four goals.</p>
+      ${goalMinis}
+      <a class="side-link" href="#/goals">All goals →</a>
+      <h3 style="margin-top:22px">Bills due next</h3>
+      <p class="side-note">${money(dueTotal)} still due in November.</p>
+      ${billMinis}
+      <a class="side-link" href="#/bills">All bills →</a>
+    </div>`;
+}
 
 function pageStatement() {
   const f = figures(monthKey);
@@ -111,26 +165,34 @@ function pageStatement() {
     <div class="statement-strip">
       <div class="figure"><div class="label">Income</div><div class="value num">${money(INCOME_MONTHLY)}</div><div class="sub">Take-home pay</div></div>
       <div class="figure"><div class="label">Spent</div><div class="value num">${money(f.spent)}</div><div class="sub ${over > 0 ? "over" : ""}">${over > 0 ? money(over) + " over plan" : money(-over) + " under plan"}</div></div>
-      <div class="figure"><div class="label">Saved</div><div class="value num blue">${money(f.saved)}</div><div class="sub">Saving rate ${pct(f.savingRate)}</div></div>
+      <div class="figure"><div class="label">Saved</div><div class="value num green">${money(f.saved)}</div><div class="sub">Saving rate ${pct(f.savingRate)}</div></div>
       <div class="figure"><div class="label">Leftover</div><div class="value num">${money(f.leftover)}</div><div class="sub">Income minus spending</div></div>
     </div>
+    <p class="next-step">${nextStep(f)}</p>
   </section>
   <section>
-    <h2>Six months</h2>
-    <p class="lede">Spending has stayed under pay every month since June. The gold line is take-home pay, ${money(INCOME_MONTHLY)}.</p>
-    <div class="chart">${trendChart()}</div>
-    <p class="cap chart">June ${money(TREND[0].spent)} · July ${money(TREND[1].spent)} · August ${money(TREND[2].spent)} · September ${money(TREND[3].spent)} · October ${money(TREND[4].spent)} · November ${money(TREND[5].spent)}</p>
+    <div class="two-col">
+      <div>
+        <h2>Six months</h2>
+        <p class="lede">Spending has stayed under pay every month since June. The dashed line is take-home pay, ${money(INCOME_MONTHLY)}.</p>
+        <div class="chart">${trendChart()}</div>
+        <p class="cap chart">June ${money(TREND[0].spent)} · July ${money(TREND[1].spent)} · August ${money(TREND[2].spent)} · September ${money(TREND[3].spent)} · October ${money(TREND[4].spent)} · November ${money(TREND[5].spent)}</p>
+        <p class="src">Source: Alvarez family records, Jun–Nov 2026.</p>
+      </div>
+      ${sidebarGoalsBills()}
+    </div>
   </section>
   <section>
     <h2>Where the money went</h2>
     <p class="lede">${monthLabel()} spending by category, savings set aside.</p>
-    <div class="two-col">
+    <div class="ring-cols">
       <div class="chart">${spendingRing(f.byCategory)}</div>
       <div>
         <table>
           <thead><tr><th>Category</th><th class="amount">Plan</th><th class="amount">Actual</th><th class="amount">Variance</th></tr></thead>
           <tbody>${catRows}</tbody>
         </table>
+        <p class="src">Source: Alvarez family spending log, ${monthLabel()} — ${f.rows.length} transactions.</p>
       </div>
     </div>
   </section>
@@ -174,12 +236,13 @@ function pageBudget() {
     <h1>Monthly budget — ${monthLabel()}</h1>
     <p class="lede">Move a slider or type a number to change the plan. Totals and over/under flags move with it, and the plan is saved on this device.</p>
     <div class="chart">${planBars(plan, f.byCategory)}</div>
-    <div class="budget-row head"><div>Category</div><div>Plan</div><div class="right">Amount</div><div class="right hide-phone">Actual</div><div class="right hide-phone">Variance</div></div>
-    ${rows}
     <div class="budget-total"><span>Plan total</span><span class="num">${money(f.planned)}</span></div>
     <div class="budget-total"><span>Actual spending</span><span class="num">${money(f.spent)}</span></div>
     <div class="budget-total"><span>Difference</span><span class="num ${over > 0 ? "over" : "under"}">${over > 0 ? money(over) + " over plan" : money(-over) + " under plan"}</span></div>
+    <div class="budget-row head"><div>Category</div><div>Plan</div><div class="right">Amount</div><div class="right hide-phone">Actual</div><div class="right hide-phone">Variance</div></div>
+    ${rows}
     <p class="note">Plan is the same every month: ${money(Object.values(PLAN).reduce((a, b) => a + b, 0))} against take-home pay of ${money(INCOME_MONTHLY)}.</p>
+    <p class="src">Source: Alvarez family plan and spending log, ${monthLabel()}.</p>
   </section>`;
 }
 
@@ -232,6 +295,7 @@ function pageLog() {
       <thead><tr><th>Date</th><th>What</th><th>Category</th><th class="amount">Amount</th></tr></thead>
       <tbody>${body || `<tr><td colspan="4">No spending in this category this month.</td></tr>`}</tbody>
     </table>
+    <p class="src">Source: Alvarez family spending log, ${monthLabel()}.</p>
   </section>
   <section>
     <h2>Add spending</h2>
@@ -295,6 +359,7 @@ function pageGoals() {
     <h1>Savings goals</h1>
     <p class="lede">${money(totalSaved)} saved across four goals, of ${money(totalTarget)} in targets. Tap a button to move money in — the bar moves with it.</p>
     ${goals}
+    <p class="src">Source: Alvarez family records, Nov 2026.</p>
   </section>`;
 }
 
@@ -344,6 +409,7 @@ function pageBills() {
       <tbody>${rows}</tbody>
     </table>
     <p class="note">Rent, HOA dues and insurance land in the first week; the credit card closes the month on Nov 28.</p>
+    <p class="src">Source: Alvarez family records, Nov 2026.</p>
   </section>`;
 }
 
@@ -368,6 +434,15 @@ const PAGES = {
 };
 
 function route() {
+  // Deep links (?page=budget, ?page=log&filter=food) open a page
+  // directly, so screenshots never need a #fragment URL.
+  const q = new URLSearchParams(location.search);
+  const qp = q.get("page");
+  if (qp && PAGES[qp]) {
+    const qf = q.get("filter");
+    if (qf && CATEGORIES.some((c) => c.key === qf)) logFilter = qf;
+    return qp;
+  }
   const hash = location.hash.replace(/^#\/?/, "") || "statement";
   return PAGES[hash] ? hash : "statement";
 }
